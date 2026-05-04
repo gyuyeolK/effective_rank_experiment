@@ -1,0 +1,56 @@
+# 124M NanoGPT with Muon^2, full measurement run.
+# This is the main experiment for Plot C1-C5.
+
+out_dir: runs/124M_muon2_seed0
+seed: 0
+
+# Data
+# Replace these paths with your prepared FineWeb / OpenWebText bins.
+# If empty, training uses a synthetic corpus (only OK for sanity check).
+train_bin: data/fineweb_edu/train.bin
+val_bin:   data/fineweb_edu/val.bin
+
+# Model
+model_size: '124M'
+block_size: 1024
+vocab_size: 50304
+dropout: 0.0
+
+# Optimizer: Muon^2 (preconditioned)
+optimizer: muon
+muon_squared: true
+muon_lr: 0.02
+muon_momentum: 0.95
+muon_ns_steps: 5
+muon_beta2: 0.95
+weight_decay: 0.01
+
+# 1D parameters and embeddings go through AdamW
+adamw_lr: 6.0e-4
+adamw_betas: [0.9, 0.95]
+adamw_eps: 1.0e-8
+
+# Schedule (Chinchilla-ish: ~2.5B tokens for 124M model)
+max_iters: 50000
+warmup_iters: 500
+lr_decay_iters: 50000
+min_lr_factor: 0.1
+
+# Batching: tune for your hardware. Reference: 4xA100 80GB.
+batch_size: 8         # micro-batch per device
+grad_accum: 4         # global batch = batch_size * grad_accum * world_size
+eval_iters: 100
+
+# Logging
+log_interval: 50
+eval_interval: 1000
+n_rank_logs: 30        # 30 logarithmically spaced rank measurements
+rank_log_min_step: 1
+
+# Hardware
+device: cuda
+dtype: bfloat16
+compile: false        # set true for ~10-20% speedup; may interact with profiler
+
+# Distributed
+ddp: false             # set true and launch with torchrun

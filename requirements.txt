@@ -1,0 +1,9 @@
+torch>=2.1
+numpy>=1.24
+matplotlib>=3.7
+pyyaml>=6.0
+
+# For data prep (optional)
+datasets>=2.14
+tiktoken>=0.5
+tqdm>=4.65
